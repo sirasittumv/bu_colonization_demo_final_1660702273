@@ -20,6 +20,9 @@ public class UnitDrag : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDrag
     private TerrainSlot terrainSlot;
 
     [SerializeField]
+    private BuildingSlot buildingSlot;
+
+    [SerializeField]
     private Image statusIcon;
 
     [SerializeField]
@@ -105,6 +108,21 @@ public class UnitDrag : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDrag
     public void WorkAtNewTerrainSlot(TerrainSlot terrainSlot)
     {
         this.terrainSlot = terrainSlot;
+    }
+
+    public void QuitOldBuildingSlot()
+    {
+        if (buildingSlot != null)
+        {
+            if (GameManager.instance != null && GameManager.instance.CurTown != null)
+                GameManager.instance.CurTown.UnassignWorkerFromBuilding(buildingSlot.gameObject.name);
+            buildingSlot = null;
+        }
+    }
+
+    public void WorkAtNewBuildingSlot(BuildingSlot slot)
+    {
+        buildingSlot = slot;
     }
 
     public void CheckStatusIcon()

@@ -50,6 +50,8 @@ public class TerrainSlot : MonoBehaviour, IDropHandler
     [SerializeField]
     private UIManager uiMgr;
 
+    private TMP_Text specialBadgeText;
+
     void Awake()
     {
         gameMgr = GameManager.instance;
@@ -80,6 +82,7 @@ public class TerrainSlot : MonoBehaviour, IDropHandler
             return;
 
         unitDrag.QuitOldTerrainSlot(); //old slot remove this labor
+        unitDrag.QuitOldBuildingSlot();
         unitDrag.WorkAtNewTerrainSlot(this); //this slot is remembered in this labor
 
         unitDrag.IconParent = laborParent;
@@ -104,13 +107,60 @@ public class TerrainSlot : MonoBehaviour, IDropHandler
                 forestImage.sprite = hex.ForestSprite.sprite;
                 forestImage.gameObject.SetActive(true);
             }
+            else
+            {
+                forestImage.gameObject.SetActive(false);
+            }
 
             if (hex.HasTown)
             {
                 townImage.sprite = hex.Town.TownSprite.sprite;
                 townImage.gameObject.SetActive(true);
             }
+            else
+            {
+                townImage.gameObject.SetActive(false);
+            }
+
+            if (specialBadgeText != null)
+                specialBadgeText.gameObject.SetActive(false);
         }
+    }
+
+    private void UpdateSpecialTerrainBadge()
+    {
+        if (hex == null || !hex.SpecialHex)
+        {
+            if (specialBadgeText != null)
+                specialBadgeText.gameObject.SetActive(false);
+            return;
+        }
+
+        if (specialBadgeText == null)
+        {
+            GameObject badgeObj = new GameObject("SpecialTerrainBadge");
+            badgeObj.transform.SetParent(transform, false);
+            RectTransform rt = badgeObj.AddComponent<RectTransform>();
+            rt.anchorMin = new Vector2(0.5f, 1f);
+            rt.anchorMax = new Vector2(0.5f, 1f);
+            rt.anchoredPosition = new Vector2(0f, -14f);
+            rt.sizeDelta = new Vector2(150f, 26f);
+
+            specialBadgeText = badgeObj.AddComponent<TextMeshProUGUI>();
+            if (yieldText != null)
+                specialBadgeText.font = yieldText.font;
+            specialBadgeText.fontSize = 18f;
+            specialBadgeText.fontStyle = FontStyles.Bold;
+            specialBadgeText.alignment = TextAlignmentOptions.Center;
+            specialBadgeText.color = new Color(1f, 0.88f, 0.25f, 1f);
+            specialBadgeText.raycastTarget = false;
+        }
+
+        string resName = (hex.SpecialProductId >= 0 && hex.SpecialProductId < gameMgr.ProductData.Length)
+            ? gameMgr.ProductData[hex.SpecialProductId].productName
+            : "Deposit";
+        specialBadgeText.text = $"★ Rich {resName}";
+        specialBadgeText.gameObject.SetActive(true);
     }
 
     public GameObject GenerateYieldIcon(int i)
@@ -212,18 +262,28 @@ public class TerrainSlot : MonoBehaviour, IDropHandler
         Accumulate();
     }
 
+    public int GetJobMatchMultiplier(int id)
+    {
+        if (hex == null || gameMgr == null)
+            return 1;
+
+        LandUnit worker = hex.Labor as LandUnit;
+        return gameMgr.IsJobMatchingTerrainTask(worker, hex, id) ? 2 : 1;
+    }
+
+    public int GetProjectedYield(int id)
+    {
+        if (id < 0 || id >= normalYield.Length)
+            return 0;
+
+        return normalYield[id] * GetJobMatchMultiplier(id);
+    }
+
     public void ConvertNormalToActualYield(int id)
     {
         if (hex.YieldID == -1)
             return;
 
-        //Formula to Adjust NormalYield *
-        int result = gameMgr.GetIfProductIDDoubledFromExpert(hex);
-
-        if (result == id)
-            actualYield[id] = normalYield[id] * 2;
-        else
-            //convert normal Yield to actual yield
-            actualYield[id] = normalYield[id];
+        actualYield[id] = GetProjectedYield(id);
     }
 }

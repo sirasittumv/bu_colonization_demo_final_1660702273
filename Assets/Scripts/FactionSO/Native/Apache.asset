@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 429d88d3deb48ff488420610fa895bd1, type: 3}
+  m_Name: Apache
+  m_EditorClassIdentifier: Assembly-CSharp::FactionData
+  nation: 8
+  displayName: Cherokee Nation
+  isEuropean: 0
+  flagIcon: {fileID: 21300000, guid: 387197dfe0ca42941b27c2f2378f5622, type: 3}
+  shieldIcon: {fileID: 21300000, guid: 387197dfe0ca42941b27c2f2378f5622, type: 3}
+  unitIcon: {fileID: 21300000, guid: 98aea0e736afb56499652fdac3934564, type: 3}
+  townIcon: {fileID: 21300000, guid: 42e0c6d2d4862ee4ea63fefae44ae9b8, type: 3}
+  isTropicalNatives: 0
+  leaderSprite: {fileID: 21300000, guid: 7b5d451fc85b1a545992d13513c7cf3e, type: 3}
+  leaderName: Attakullakulla
+  capitalName: Chota
+  flagDescription: 
+  leaderTraits: 
+  nationalTraitName: 
+  nationalTraitDescription: 
+  uniqueUnitName: 
+  uniqueUnitDescription: 

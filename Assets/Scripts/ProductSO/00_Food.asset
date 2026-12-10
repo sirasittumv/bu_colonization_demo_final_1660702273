@@ -15,7 +15,7 @@ MonoBehaviour:
   id: 0
   productName: Food
   icons:
-  - {fileID: -4944286085015366142, guid: 9a1107d372144cb48bc5fe4f3767df85, type: 3}
-  - {fileID: 3130125502125691144, guid: 8a61f3aaf5b543748b668bd09b4159b1, type: 3}
+  - {fileID: 21300000, guid: 9a1107d372144cb48bc5fe4f3767df85, type: 3}
+  - {fileID: 21300000, guid: 8a61f3aaf5b543748b668bd09b4159b1, type: 3}
   startBid: 1
   startAsk: 4

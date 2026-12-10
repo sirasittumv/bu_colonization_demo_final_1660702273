@@ -15,7 +15,7 @@ MonoBehaviour:
   hexName: Mountains
   type: 10
   terrainSprites:
-  - {fileID: -8009260784869512709, guid: d348181f2dcdcb246a95437a86f722d7, type: 3}
+  - {fileID: 21300000, guid: d348181f2dcdcb246a95437a86f722d7, type: 3}
   forestSprites: []
   resourceYield: 0000000000000000000000000000000000000000000000000300000003000000i
   moveCost: 3

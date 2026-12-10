@@ -212,7 +212,13 @@ public class Unit : MonoBehaviour, IPointerClickHandler
         //Debug.Log($"Target Pos:{targetHex.transform.position.x},{targetHex.transform.position.y}");
 
         if (faction == gameMgr.PlayerFaction)
+        {
             gameMgr.LeaveSeenFogAroundUnit(this);
+            if (unitType == UnitType.Naval)
+                SoundManager.PlayMoveShip();
+            else
+                SoundManager.PlayMoveLand();
+        }
 
         gameMgr.ShowOtherLandUnits(this);
     }

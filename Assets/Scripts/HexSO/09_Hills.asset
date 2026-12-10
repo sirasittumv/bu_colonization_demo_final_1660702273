@@ -15,7 +15,7 @@ MonoBehaviour:
   hexName: Hills
   type: 9
   terrainSprites:
-  - {fileID: 9436851914328678, guid: 3f6e3081a0cb8e649b18017614572031, type: 3}
+  - {fileID: 21300000, guid: 3f6e3081a0cb8e649b18017614572031, type: 3}
   forestSprites: []
   resourceYield: 0200000000000000000000000000000000000000000000000500000001000000i
   moveCost: 2

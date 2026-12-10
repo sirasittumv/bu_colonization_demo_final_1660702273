@@ -15,6 +15,6 @@ MonoBehaviour:
   id: 11
   productName: Cloth
   icons:
-  - {fileID: 7596056719849606006, guid: 36382f8f310818c40a39c90b61c65e83, type: 3}
+  - {fileID: 21300000, guid: 36382f8f310818c40a39c90b61c65e83, type: 3}
   startBid: 11
   startAsk: 12

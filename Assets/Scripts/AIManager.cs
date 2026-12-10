@@ -43,42 +43,59 @@ public class AIManager : MonoBehaviour
 
     private IEnumerator EnemyUnitMoves()
     {
-        foreach (Faction faction in GameManager.instance.Factions)
+        Faction[] allFactions = GameManager.instance.Factions;
+        int totalAiFactions = 0;
+        foreach (Faction f in allFactions)
+        {
+            if (f != GameManager.instance.PlayerFaction)
+                totalAiFactions++;
+        }
+
+        int processedFactions = 0;
+
+        foreach (Faction faction in allFactions)
         {
             GameManager.instance.ResetAllUnits(faction);
 
             if (faction == GameManager.instance.PlayerFaction)
                 continue;
 
+            DialogManager.instance.UpdateAiMoveProgress(faction.Nation.ToString(), processedFactions, totalAiFactions);
+
             for (int i = 0; i < faction.Units.Count; i++)
             {
-                GameManager.instance.SelectAiUnit(faction.Units[i]);
-
-                if (faction.Units[i].Visible)
-                    CameraController.instance.MoveCamera(faction.Units[i].CurPos);
-
-                if (faction.Units[i].UnitStatus == UnitStatus.OnBoard)
+                Unit aiUnit = faction.Units[i];
+                if (aiUnit == null || aiUnit.UnitStatus == UnitStatus.OnBoard)
                     continue;
-                //Debug.Log("Move");
-                AutoMoveToHex(faction.Units[i]);
 
-                yield return new WaitForSeconds(0.1f);
+                GameManager.instance.SelectAiUnit(aiUnit);
+
+                if (aiUnit.Visible)
+                    CameraController.instance.MoveCamera(aiUnit.CurPos);
+
+                AutoMoveToHex(aiUnit);
+
+                // Only pause briefly for units visible to the player; hidden AI units move immediately.
+                if (aiUnit.Visible)
+                    yield return new WaitForSeconds(0.05f);
             }
+
+            processedFactions++;
+            DialogManager.instance.UpdateAiMoveProgress(faction.Nation.ToString(), processedFactions, totalAiFactions);
+
+            // Yield one frame per faction so the progress bar animates smoothly.
+            yield return null;
         }
+
         GameManager.instance.GameTurn++;
-        //New Turn Dialog and Focus on Player's unit
         Cursor.lockState = CursorLockMode.None;
         Cursor.visible = true;
-        //Debug.Log("Release Mouse");
-        //Debug.Log("New Turn");
 
         GameManager.instance.StartNewTurn();
     }
 
     public void StartAITurn()
     {
-        Cursor.lockState = CursorLockMode.Locked;
-        Cursor.visible = false;
         StartCoroutine(EnemyUnitMoves());
     }
 

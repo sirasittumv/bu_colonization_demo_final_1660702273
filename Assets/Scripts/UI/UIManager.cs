@@ -211,7 +211,7 @@ public class UIManager : MonoBehaviour
     {
         foreach (Unit unit in hex.UnitsInHex)
         {
-            if (unit.UnitStatus == UnitStatus.WorkInField)
+            if (unit.UnitStatus == UnitStatus.WorkInField || unit.UnitStatus == UnitStatus.WorkInTown)
                 unit.gameObject.SetActive(false);
         }
     }
@@ -256,6 +256,7 @@ public class UIManager : MonoBehaviour
     {
         if (show == false)
         {
+            BuildingInspectorPopup.HideIfOpen();
             DestroyOldUnitDrag();
             RemoveAllYieldIcons();
             HideUnitWorkInTown(GameManager.instance.CurTown.CurHex);
@@ -280,6 +281,7 @@ public class UIManager : MonoBehaviour
         //Working Workers
         SetupUnitDragWorkingInTerrain();
         SetupYieldInTerrain();
+        SetupTownBuildings(curHex.Town);
 
         //Town Info
         UpdateTotalFoodIcons();
@@ -329,25 +331,144 @@ public class UIManager : MonoBehaviour
         labelQuestionText.text = s;
     }
 
+    private static readonly string[] LandProfessionNames =
+    {
+        "Farmer",
+        "Sugar Planter",
+        "Tobacco Planter",
+        "Cotton Planter",
+        "Fur Trapper",
+        "Lumberjack",
+        "Ore Miner",
+        "Silver Miner"
+    };
+
+    private bool professionPanelStyled = false;
+
     public void UpdateButtonTextsYield()
     {
         if (currentSlot == null)
             return;
 
+        StyleProfessionPanelOnce();
+
+        bool isOcean = currentSlot.Hex != null && currentSlot.Hex.HexType == HexType.Ocean;
+        Transform selectPanel = professionPanel != null ? professionPanel.transform.Find("SelectPanel") : null;
+
         for (int i = 0; i < btnYieldTexts.Length; i++)
         {
-            int id = GameManager.instance.GetIfProductIDDoubledFromExpert(currentSlot.Hex);
-            int n = 0;
+            int n = currentSlot.GetProjectedYield(i);
+            bool isJobMatch = currentSlot.GetJobMatchMultiplier(i) == 2;
 
-            if (i == id)
-                n = currentSlot.NormalYield[i] * 2;
-            else
-                n = currentSlot.NormalYield[i];
+            string bonusTag = isJobMatch ? " <color=#FFE066>(★ x2 Job Match)</color>" : "";
 
-            string s = string.Format("{0} {1}",
-                n, GameManager.instance.ProductData[i].productName);
+            string prodName = GameManager.instance.ProductData[i].productName;
+            btnYieldTexts[i].text = $"{n} {prodName}{bonusTag}";
+            btnYieldTexts[i].color = n > 0
+                ? new Color(0.96f, 0.94f, 0.86f, 1f)
+                : new Color(0.55f, 0.53f, 0.50f, 0.85f);
 
-            btnYieldTexts[i].text = s;
+            if (selectPanel != null && i < selectPanel.childCount)
+            {
+                Transform row = selectPanel.GetChild(i);
+
+                // Update real profession name
+                Transform profTxtTr = row.Find("ProfessionText (TMP)");
+                if (profTxtTr != null)
+                {
+                    TMP_Text profTmp = profTxtTr.GetComponent<TMP_Text>();
+                    if (profTmp != null)
+                    {
+                        profTmp.text = (i == 0 && isOcean) ? "Fisherman" : LandProfessionNames[i];
+                        profTmp.color = n > 0
+                            ? new Color(0.98f, 0.88f, 0.58f, 1f)
+                            : new Color(0.58f, 0.56f, 0.52f, 0.85f);
+                    }
+                }
+
+                // Use the exact same resource icon sprite as the bottom StockSlots
+                Image[] imgs = row.GetComponentsInChildren<Image>(true);
+                foreach (Image img in imgs)
+                {
+                    if (img.gameObject == row.gameObject)
+                        continue;
+
+                    ProductData pData = GameManager.instance.ProductData[i];
+                    if (pData != null && pData.icons != null && pData.icons.Length > 0)
+                    {
+                        Sprite iconSprite = (i == 0 && isOcean && pData.icons.Length > 1)
+                            ? pData.icons[1]
+                            : pData.icons[0];
+                        img.sprite = iconSprite;
+                        img.preserveAspect = true;
+                        img.color = n > 0 ? Color.white : new Color(0.6f, 0.6f, 0.6f, 0.7f);
+                    }
+                }
+
+                // Row background contrast (gold highlight when unit's job matches this task)
+                Image rowBg = row.GetComponent<Image>();
+                if (rowBg != null)
+                {
+                    if (isJobMatch && n > 0)
+                        rowBg.color = new Color(0.28f, 0.22f, 0.08f, 0.96f);
+                    else if (n > 0)
+                        rowBg.color = new Color(0.16f, 0.13f, 0.10f, 0.95f);
+                    else
+                        rowBg.color = new Color(0.10f, 0.09f, 0.08f, 0.80f);
+                }
+            }
+        }
+    }
+
+    private void StyleProfessionPanelOnce()
+    {
+        if (professionPanelStyled || professionPanel == null)
+            return;
+
+        professionPanelStyled = true;
+
+        Image panelBg = professionPanel.GetComponent<Image>();
+        if (panelBg != null)
+        {
+            Sprite frameSprite = Resources.Load<Sprite>("Art Deco GUI/window_frame_4");
+            if (frameSprite != null)
+            {
+                panelBg.sprite = frameSprite;
+                panelBg.type = Image.Type.Sliced;
+            }
+            panelBg.color = new Color(0.10f, 0.08f, 0.06f, 0.97f);
+        }
+
+        Transform labelPanel = professionPanel.transform.Find("LabelPanel");
+        if (labelPanel != null)
+        {
+            Image lpImg = labelPanel.GetComponent<Image>();
+            if (lpImg != null)
+                lpImg.color = new Color(0.15f, 0.11f, 0.07f, 0.95f);
+        }
+
+        if (labelQuestionText != null)
+        {
+            labelQuestionText.color = new Color(0.98f, 0.84f, 0.44f, 1f);
+            labelQuestionText.fontStyle = FontStyles.Bold;
+        }
+
+        Transform selectPanel = professionPanel.transform.Find("SelectPanel");
+        if (selectPanel != null)
+        {
+            Image spImg = selectPanel.GetComponent<Image>();
+            if (spImg != null)
+                spImg.color = new Color(0.06f, 0.05f, 0.04f, 0.85f);
+
+            Button[] rowBtns = selectPanel.GetComponentsInChildren<Button>(true);
+            foreach (Button btn in rowBtns)
+            {
+                ColorBlock cb = btn.colors;
+                cb.normalColor = Color.white;
+                cb.highlightedColor = new Color(1.25f, 1.15f, 0.85f, 1f);
+                cb.pressedColor = new Color(0.85f, 0.72f, 0.45f, 1f);
+                btn.colors = cb;
+            }
         }
     }
 
@@ -818,6 +939,7 @@ public class UIManager : MonoBehaviour
                 {
                     SetupUnitDragOutsideTown(GameManager.instance.CurTown.CurHex);
                     SetupUnitDragWorkingInTerrain();
+                    SetupTownBuildings(GameManager.instance.CurTown);
                 }
                 break;
         }
@@ -869,6 +991,39 @@ public class UIManager : MonoBehaviour
                 }
             }
         }
+    }
+
+    public void SetupTownBuildings(Town town)
+    {
+        if (townPanel == null || town == null)
+            return;
+
+        Transform container = townPanel.transform.Find("ContentPanel/BuildingPanel/Building Container");
+        if (container == null)
+            return;
+
+        for (int i = 0; i < container.childCount; i++)
+        {
+            Transform child = container.GetChild(i);
+            BuildingSlot slot = child.GetComponent<BuildingSlot>();
+            if (slot == null)
+                slot = child.gameObject.AddComponent<BuildingSlot>();
+
+            slot.Init(town, child.gameObject.name);
+        }
+    }
+
+    public void RefreshTownUnitsAndBuildings()
+    {
+        if (GameManager.instance == null || GameManager.instance.CurTown == null)
+            return;
+
+        Town town = GameManager.instance.CurTown;
+        DestroyOldUnitDrag();
+        SetupUnitDragOutsideTown(town.CurHex);
+        SetupUnitDragWorkingInTerrain();
+        SetupTownBuildings(town);
+        SetupStockSlots(town.CurHex);
     }
 
     public void CreateRandomImmigrantsUnitDragInEuropePort(int i) //Create random immigrants to new world

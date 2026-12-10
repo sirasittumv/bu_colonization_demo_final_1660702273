@@ -66,18 +66,35 @@ public class CargoSlot : MonoBehaviour, IDropHandler
         /*cargoDrag.IconParent = transform;
         cargoObj.transform.position = transform.position;*/
 
+        if (uiMgr.InEurope)
+        {
+            int askPrice = EUMgr.EuropeStocks[stockDrag.Cargo.ProductID].AskPrice;
+            int totalCost = stockDrag.Cargo.Quantity * askPrice;
+
+            if (gameMgr.PlayerFaction.Money < totalCost)
+            {
+                // Prevent negative gold purchases in Europe market.
+                return;
+            }
+        }
+
         int cargoLeft = ship.AddCargo(holdId, stockDrag.Cargo);
-        
+        int boughtQty = stockDrag.Cargo.Quantity - cargoLeft;
+
         if (uiMgr.InEurope)
         {
             uiMgr.UpdateCargoSlots(ship, uiMgr.CargoSlotsEurope);
             //Buy from market
-            gameMgr.PlayerFaction.Money -=
-                stockDrag.Cargo.Quantity * EUMgr.EuropeStocks[stockDrag.Cargo.ProductID].AskPrice;
+            if (boughtQty > 0)
+            {
+                gameMgr.PlayerFaction.Money -=
+                    boughtQty * EUMgr.EuropeStocks[stockDrag.Cargo.ProductID].AskPrice;
 
-            uiMgr.UpdateMoneyEuropeText();
-
-            EUMgr.UpdateEuropePrice(stockDrag.Cargo.ProductID);
+                uiMgr.UpdateMoneyEuropeText();
+                EUMgr.UpdateEuropePrice(stockDrag.Cargo.ProductID);
+                uiMgr.SetupStockSlotsEurope();
+                SoundManager.PlayGoldTrade();
+            }
         }
         else
             uiMgr.UpdateCargoSlots(ship, uiMgr.CargoSlots);

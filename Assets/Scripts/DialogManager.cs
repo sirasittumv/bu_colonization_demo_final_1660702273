@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.UI;
 
 public class DialogManager : MonoBehaviour
 {
@@ -10,6 +11,8 @@ public class DialogManager : MonoBehaviour
 
     [SerializeField]
     private GameObject[] eventPanels;
+
+    private Image aiProgressFill;
 
     public static DialogManager instance;
 
@@ -64,9 +67,59 @@ public class DialogManager : MonoBehaviour
     public void ToggleAiMoveDialog(bool flag)
     {
         if (flag)
-            dialogs[1].NotiText.text = ($"Year: {GameManager.instance.Year}\nAI is moving...");
+        {
+            EnsureAiProgressBar();
+            UpdateAiMoveProgress("Starting...", 0, 1);
+        }
 
         dialogs[1].gameObject.SetActive(flag);
+    }
+
+    public void UpdateAiMoveProgress(string factionName, int done, int total)
+    {
+        if (dialogs == null || dialogs.Length <= 1 || dialogs[1] == null)
+            return;
+
+        EnsureAiProgressBar();
+        float pct = total > 0 ? Mathf.Clamp01((float)done / total) : 1f;
+        int pctInt = Mathf.RoundToInt(pct * 100f);
+
+        if (dialogs[1].NotiText != null)
+            dialogs[1].NotiText.text = $"Year: {GameManager.instance.Year}  ({pctInt}%)\nAI Moving: <color=yellow>{factionName}</color>";
+
+        if (aiProgressFill != null)
+            aiProgressFill.rectTransform.anchorMax = new Vector2(pct, 1f);
+    }
+
+    private void EnsureAiProgressBar()
+    {
+        if (aiProgressFill != null || dialogs == null || dialogs.Length <= 1 || dialogs[1] == null)
+            return;
+
+        Transform parent = dialogs[1].transform;
+        GameObject trackObj = new GameObject("AIProgressTrack");
+        trackObj.transform.SetParent(parent, false);
+        RectTransform trackRt = trackObj.AddComponent<RectTransform>();
+        trackRt.anchorMin = new Vector2(0.12f, 0.12f);
+        trackRt.anchorMax = new Vector2(0.88f, 0.22f);
+        trackRt.offsetMin = Vector2.zero;
+        trackRt.offsetMax = Vector2.zero;
+
+        Image trackImg = trackObj.AddComponent<Image>();
+        trackImg.color = new Color(0.10f, 0.09f, 0.08f, 0.92f);
+        trackImg.raycastTarget = false;
+
+        GameObject fillObj = new GameObject("AIProgressFill");
+        fillObj.transform.SetParent(trackObj.transform, false);
+        RectTransform fillRt = fillObj.AddComponent<RectTransform>();
+        fillRt.anchorMin = new Vector2(0f, 0f);
+        fillRt.anchorMax = new Vector2(0f, 1f);
+        fillRt.offsetMin = new Vector2(3f, 3f);
+        fillRt.offsetMax = new Vector2(-3f, -3f);
+
+        aiProgressFill = fillObj.AddComponent<Image>();
+        aiProgressFill.color = new Color(0.92f, 0.72f, 0.22f, 1f);
+        aiProgressFill.raycastTarget = false;
     }
     #endregion
 

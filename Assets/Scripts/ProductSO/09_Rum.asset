@@ -15,6 +15,6 @@ MonoBehaviour:
   id: 9
   productName: Rum
   icons:
-  - {fileID: -6037787921758981867, guid: 644aec7fda969e643bf0ccb3dc0f1f69, type: 3}
+  - {fileID: 21300000, guid: 644aec7fda969e643bf0ccb3dc0f1f69, type: 3}
   startBid: 11
   startAsk: 12

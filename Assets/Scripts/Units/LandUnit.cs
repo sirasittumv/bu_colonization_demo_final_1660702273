@@ -154,6 +154,7 @@ public class LandUnit : Unit
             unitStatus = UnitStatus.Clearing;
             toolsNum -= 20;
             ChangeStatusIcon();
+            SoundManager.PlayCraft();
         }
     }
 
@@ -190,6 +191,7 @@ public class LandUnit : Unit
             unitStatus = UnitStatus.Building;
             toolsNum -= 20;
             ChangeStatusIcon();
+            SoundManager.PlayBuildTown();
         }
     }
 

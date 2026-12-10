@@ -15,8 +15,8 @@ MonoBehaviour:
   hexName: Grassland
   type: 1
   terrainSprites:
-  - {fileID: -7702644278769291984, guid: c6ebe7f5465d5b445a6b64de2d1ba355, type: 3}
+  - {fileID: 21300000, guid: c6ebe7f5465d5b445a6b64de2d1ba355, type: 3}
   forestSprites:
-  - {fileID: -1686723993661698808, guid: d736a4213f0f98a4bac7a617e1992799, type: 3}
+  - {fileID: 21300000, guid: d736a4213f0f98a4bac7a617e1992799, type: 3}
   resourceYield: 0300000000000000050000000000000005000000050000000000000000000000i
   moveCost: 1

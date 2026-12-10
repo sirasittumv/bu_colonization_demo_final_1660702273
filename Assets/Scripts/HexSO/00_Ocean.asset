@@ -15,7 +15,7 @@ MonoBehaviour:
   hexName: Ocean
   type: 0
   terrainSprites:
-  - {fileID: 7235754911957422785, guid: 2d6ec1c2d52d96b4889c22b0a838cfdd, type: 3}
+  - {fileID: 21300000, guid: 2d6ec1c2d52d96b4889c22b0a838cfdd, type: 3}
   forestSprites: []
   resourceYield: 0400000000000000000000000000000000000000000000000000000000000000i
   moveCost: 1

@@ -15,6 +15,6 @@ MonoBehaviour:
   id: 6
   productName: Iron Ores
   icons:
-  - {fileID: 8730225271835740867, guid: 9369a4fc63f78ca43850aebb82916a2b, type: 3}
+  - {fileID: 21300000, guid: 9369a4fc63f78ca43850aebb82916a2b, type: 3}
   startBid: 4
   startAsk: 9

@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 429d88d3deb48ff488420610fa895bd1, type: 3}
+  m_Name: Tupi
+  m_EditorClassIdentifier: Assembly-CSharp::FactionData
+  nation: 6
+  displayName: "Tupinamb\xE1 Nation"
+  isEuropean: 0
+  flagIcon: {fileID: 21300000, guid: 624dcefc25bb7224fb012f382cb74d12, type: 3}
+  shieldIcon: {fileID: 21300000, guid: 624dcefc25bb7224fb012f382cb74d12, type: 3}
+  unitIcon: {fileID: 21300000, guid: 98aea0e736afb56499652fdac3934564, type: 3}
+  townIcon: {fileID: 21300000, guid: 5bc97a1535faa7d4f94e8e2326bc2a9c, type: 3}
+  isTropicalNatives: 1
+  leaderSprite: {fileID: 21300000, guid: 34fd74b785aa4244a844dfd526b58a06, type: 3}
+  leaderName: Cunhambebe
+  capitalName: Ubatuba
+  flagDescription: 
+  leaderTraits: 
+  nationalTraitName: 
+  nationalTraitDescription: 
+  uniqueUnitName: 
+  uniqueUnitDescription: 

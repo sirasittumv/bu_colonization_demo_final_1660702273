@@ -91,6 +91,12 @@ public class Hex : MonoBehaviour, IPointerClickHandler
     public bool SpecialHex { get { return specialHex; } set { specialHex = value; } }
 
     [SerializeField]
+    private int specialProductId = -1; //0..7 resource index doubled on this special terrain
+    public int SpecialProductId { get { return specialProductId; } set { specialProductId = value; } }
+
+    private TMP_Text specialBadgeText;
+
+    [SerializeField]
     private TMP_Text hexText;
 
     [SerializeField]
@@ -179,6 +185,43 @@ public class Hex : MonoBehaviour, IPointerClickHandler
         hexText.gameObject.SetActive(flag);
     }
 
+    public void SetSpecialTerrain(int productId, string resourceLabel)
+    {
+        // Rich terrain bonus disabled; x2 production comes strictly from matching specialist jobs.
+        specialHex = false;
+        specialProductId = -1;
+        if (specialBadgeText != null)
+            specialBadgeText.gameObject.SetActive(false);
+    }
+
+    private void EnsureSpecialBadge(string resourceLabel)
+    {
+        if (hexText == null)
+            return;
+
+        if (specialBadgeText == null)
+        {
+            GameObject badgeObj = new GameObject("SpecialBadgeText");
+            badgeObj.transform.SetParent(hexText.transform.parent, false);
+            RectTransform rt = badgeObj.AddComponent<RectTransform>();
+            rt.anchorMin = new Vector2(0.5f, 0.5f);
+            rt.anchorMax = new Vector2(0.5f, 0.5f);
+            rt.anchoredPosition = new Vector2(0f, -58f);
+            rt.sizeDelta = new Vector2(220f, 44f);
+
+            specialBadgeText = badgeObj.AddComponent<TMPro.TextMeshProUGUI>();
+            specialBadgeText.font = hexText.font;
+            specialBadgeText.fontSize = 30f;
+            specialBadgeText.fontStyle = FontStyles.Bold;
+            specialBadgeText.alignment = TextAlignmentOptions.Center;
+            specialBadgeText.color = new Color(1f, 0.86f, 0.25f, 1f);
+            specialBadgeText.raycastTarget = false;
+        }
+
+        specialBadgeText.text = $"★ Rich {resourceLabel}";
+        specialBadgeText.gameObject.SetActive(visible);
+    }
+
     private void SetSortingOrder()
     {
         // Sorting Order
@@ -216,6 +259,8 @@ public class Hex : MonoBehaviour, IPointerClickHandler
         ToggleFog(false);
         ToggleDark(false);
         visible = true;
+        if (specialBadgeText != null)
+            specialBadgeText.gameObject.SetActive(true);
     }
 
     public void SeenHex()
@@ -223,12 +268,17 @@ public class Hex : MonoBehaviour, IPointerClickHandler
         ToggleFog(true);
         ToggleDark(false);
         visible = false;
+        if (specialBadgeText != null)
+            specialBadgeText.gameObject.SetActive(false);
     }
 
     public void OnPointerClick(PointerEventData eventData)
     {
         if (eventData.button == PointerEventData.InputButton.Right)
         {
+            if (gameMgr.CurUnit == null || gameMgr.CurUnit.CurHex == null)
+                return;
+
             //Debug.Log($"Right Click-Hex:{x}, {y}");
             if (gameMgr.CheckIfHexIsAdjacent(gameMgr.CurUnit.CurHex, this))
             {

@@ -1,6 +1,5 @@
 using System.Collections;
 using System.Collections.Generic;
-using UnityEditor.Experimental.GraphView;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -198,7 +197,7 @@ public class GameManager : MonoBehaviour
         }
     }
 
-    private void ToggleHexText()
+    public void ToggleHexText()
     {
         foreach (Hex hex in allHexes)
             hex.ToggleAllBasicText(!showingText);
@@ -325,13 +324,15 @@ public class GameManager : MonoBehaviour
                 curUnit.gameObject.SetActive(false);
         }
 
-        if (unit.UnitType == UnitType.Land && unit.UnitStatus != UnitStatus.WorkInField && unit.UnitStatus != UnitStatus.Hidden)
+        if (unit.UnitType == UnitType.Land && unit.UnitStatus != UnitStatus.WorkInField
+            && unit.UnitStatus != UnitStatus.WorkInTown && unit.UnitStatus != UnitStatus.Hidden)
         {
             unit.gameObject.SetActive(true);
             unit.SetUnitToFrontLayerOrder();
         }
 
         curUnit = unit;
+        SoundManager.PlayUnitSelect();
 
         if (unit.UnitStatus != UnitStatus.Hidden)
             CameraController.instance.MoveCamera(curUnit.transform.position);
@@ -425,11 +426,58 @@ public class GameManager : MonoBehaviour
         }
 
         //**Special Conditions**
-        //Hills
-        if (n > 80)
+        if ((n > 80))
         {
             hex.ClearForest();
             GenerateBiome(x, y, hex, hexPos, 9, new List<int> { 10 });//Mountains
+        }
+    }
+
+    private void TryAssignSpecialTerrain(Hex hex)
+    {
+        if (hex == null || hex.HexType == HexType.Arctic)
+            return;
+
+        // ~18% chance to mark terrain as a special 2x resource tile.
+        if (Random.Range(0, 100) >= 18)
+            return;
+
+        int productId = GetSpecialProductForTerrain(hex);
+        if (productId < 0 || productId >= productData.Length)
+            return;
+
+        hex.SetSpecialTerrain(productId, productData[productId].productName);
+    }
+
+    private int GetSpecialProductForTerrain(Hex hex)
+    {
+        if (hex.HasForest && Random.Range(0, 2) == 0)
+            return Random.Range(0, 2) == 0 ? 4 : 5; // Furs or Lumber
+
+        switch (hex.HexType)
+        {
+            case HexType.Ocean:
+                return 0; // Food (Fish)
+            case HexType.Grassland:
+                return Random.Range(0, 2) == 0 ? 2 : 0; // Tobacco or Food
+            case HexType.Prairie:
+                return Random.Range(0, 2) == 0 ? 3 : 0; // Cotton or Food
+            case HexType.Savanna:
+                return 1; // Sugar
+            case HexType.Plain:
+                return Random.Range(0, 2) == 0 ? 0 : 3; // Food or Cotton
+            case HexType.Tundra:
+                return Random.Range(0, 2) == 0 ? 4 : 6; // Furs or Iron Ores
+            case HexType.Desert:
+                return Random.Range(0, 2) == 0 ? 6 : 7; // Iron Ores or Silver
+            case HexType.Swamp:
+                return Random.Range(0, 2) == 0 ? 4 : 1; // Furs or Sugar
+            case HexType.Hills:
+                return Random.Range(0, 2) == 0 ? 6 : 7; // Iron Ores or Silver
+            case HexType.Mountains:
+                return 7; // Silver
+            default:
+                return -1;
         }
     }
 
@@ -475,7 +523,7 @@ public class GameManager : MonoBehaviour
             return -1;
     }
 
-    private void SelectNextPlayerUnit()
+    public void SelectNextPlayerUnit()
     {
         int i = FindIndexOfCurUnit();
         i++;
@@ -625,6 +673,7 @@ public class GameManager : MonoBehaviour
         EuropeManager.instance.UpdateShipInTransitTurn();
 
         Debug.Log("End Turn");
+        SoundManager.PlayTurnEnd();
         playerTurn = false;
         AIManager.instance.StartAITurn();
     }
@@ -700,7 +749,8 @@ public class GameManager : MonoBehaviour
         {
             if (other.UnitType == UnitType.Land && other.Faction == playerFaction)
             {
-                if (other != thisUnit && (other.UnitStatus != UnitStatus.WorkInField && other.UnitStatus != UnitStatus.OnBoard))
+                if (other != thisUnit && (other.UnitStatus != UnitStatus.WorkInField
+                    && other.UnitStatus != UnitStatus.WorkInTown && other.UnitStatus != UnitStatus.OnBoard))
                 {
                     other.gameObject.SetActive(true);
                     return;
@@ -867,6 +917,7 @@ public class GameManager : MonoBehaviour
 
     public void StartCombat(Unit attacker, Unit defender)
     {
+        SoundManager.PlayCombat();
         DialogManager.instance.CombatAnalysisInit(attacker, defender);
 
         if (attacker.Faction == playerFaction || defender.Faction == playerFaction)
@@ -990,7 +1041,7 @@ public class GameManager : MonoBehaviour
             //ArriveAtPort
             unit.UnitStatus = UnitStatus.None;
             unit.ChangeStatusIcon();
-            gameObject.transform.parent = faction.UnitParent.transform;
+            unit.gameObject.transform.parent = faction.UnitParent.transform;
             unit.TransportShip = null;
         }
         ship.Passengers.Clear();
@@ -1015,77 +1066,122 @@ public class GameManager : MonoBehaviour
         return destHex;
     }
 
+    /// <summary>
+    /// Returns true if the unit's job (LandUnitType) matches the given terrain harvesting task.
+    /// </summary>
+    public bool IsJobMatchingTerrainTask(LandUnit landUnit, Hex hex, int productId)
+    {
+        if (landUnit == null || hex == null || productId < 0)
+            return false;
+
+        int expertProductId = GetExpertProductId(landUnit, hex.HexType == HexType.Ocean);
+        return expertProductId == productId;
+    }
+
+    /// <summary>
+    /// Returns true if the unit's job (LandUnitType) matches the given town building task.
+    /// </summary>
+    public bool IsJobMatchingBuildingTask(LandUnit landUnit, string buildingName)
+    {
+        if (landUnit == null || string.IsNullOrEmpty(buildingName))
+            return false;
+
+        switch (buildingName)
+        {
+            case "Rum Distiller": return landUnit.LandUnitType == LandUnitType.RumDistillers;
+            case "Tobacconist": return landUnit.LandUnitType == LandUnitType.Tobacconists;
+            case "Weaver": return landUnit.LandUnitType == LandUnitType.CottonWeavers;
+            case "Fur Trader": return landUnit.LandUnitType == LandUnitType.FurTraders;
+            case "Blacksmith": return landUnit.LandUnitType == LandUnitType.Blacksmiths;
+            case "Armory": return landUnit.LandUnitType == LandUnitType.Gunsmiths;
+            case "Stable": return landUnit.LandUnitType == LandUnitType.Ranchers;
+            case "Carpenters Shop": return landUnit.LandUnitType == LandUnitType.Carpenters;
+            case "Church": return landUnit.LandUnitType == LandUnitType.FirebrandPreachers;
+            case "Townhall": return landUnit.LandUnitType == LandUnitType.Statesmen;
+            case "Printing Press": return landUnit.LandUnitType == LandUnitType.Statesmen;
+            default: return false;
+        }
+    }
+
+    public string GetRequiredJobNameForBuilding(string buildingName)
+    {
+        switch (buildingName)
+        {
+            case "Rum Distiller": return "Rum Distillers";
+            case "Tobacconist": return "Tobacconists";
+            case "Weaver": return "Cotton Weavers";
+            case "Fur Trader": return "Fur Traders";
+            case "Blacksmith": return "Blacksmiths";
+            case "Armory": return "Gunsmiths";
+            case "Stable": return "Ranchers";
+            case "Carpenters Shop": return "Carpenters";
+            case "Church": return "Firebrand Preachers";
+            case "Townhall": return "Statesmen";
+            case "Printing Press": return "Statesmen";
+            default: return "None";
+        }
+    }
+
     public int GetIfProductIDDoubledFromExpert(Hex hex)
     {
-        LandUnit landUnit = (LandUnit)hex.Labor;
-        if (landUnit == null)
+        if (hex == null)
             return -1;
 
-        int productID = -1;
+        LandUnit landUnit = hex.Labor as LandUnit;
+        return GetExpertProductId(landUnit, hex.HexType == HexType.Ocean);
+    }
+
+    /// <summary>
+    /// Returns the product ID (0..18) doubled by a specialist LandUnit, or -1 if none.
+    /// </summary>
+    public int GetExpertProductId(LandUnit landUnit, bool isOcean)
+    {
+        if (landUnit == null)
+            return -1;
 
         switch (landUnit.LandUnitType)
         {
             case LandUnitType.Farmers:
-                if (hex.HexType != HexType.Ocean)
-                    productID = 0;//Corn
-                break;
+                return isOcean ? -1 : 0; // Corn
             case LandUnitType.Fishermen:
-                if (hex.HexType == HexType.Ocean)
-                    productID = 0;//Fish
-                break;
+                return isOcean ? 0 : -1; // Fish
             case LandUnitType.SugarPlanters:
-                productID = 1;
-                break;
+                return 1;
             case LandUnitType.TobaccoPlanters:
-                productID = 2;
-                break;
+                return 2;
             case LandUnitType.CottonPlanters:
-                productID = 3;
-                break;
+                return 3;
             case LandUnitType.FurTrappers:
-                productID = 4;
-                break;
+                return 4;
             case LandUnitType.Lumberjacks:
-                productID = 5;
-                break;
+                return 5;
             case LandUnitType.OreMiners:
-                productID = 6;
-                break;
+                return 6;
             case LandUnitType.SilverMiners:
-                productID = 7;
-                break;
+                return 7;
             case LandUnitType.Ranchers:
-                productID = 8;
-                break;
+                return 8;
             case LandUnitType.RumDistillers:
-                productID = 9;
-                break;
+                return 9;
             case LandUnitType.Tobacconists:
-                productID = 10;
-                break;
+                return 10;
             case LandUnitType.CottonWeavers:
-                productID = 11;
-                break;
+                return 11;
             case LandUnitType.FurTraders:
-                productID = 12;
-                break;
+                return 12;
             case LandUnitType.Blacksmiths:
-                productID = 14;
-                break;
+                return 14;
             case LandUnitType.Gunsmiths:
-                productID = 15;
-                break;
+                return 15;
             case LandUnitType.Carpenters:
-                productID = 16;//Hammers
-                break;
+                return 16; // Hammers
             case LandUnitType.FirebrandPreachers:
-                productID = 17;//Crosses
-                break;
+                return 17; // Crosses
             case LandUnitType.Statesmen:
-                productID = 18;//Bells
-                break;
+                return 18; // Bells
+            default:
+                return -1;
         }
-        return productID;
     }
 
     public void ToAttackNationAtPeace(Unit defender)

@@ -13,10 +13,19 @@ MonoBehaviour:
   m_Name: Spain
   m_EditorClassIdentifier: Assembly-CSharp::FactionData
   nation: 2
+  displayName: Spain
   isEuropean: 1
-  flagIcon: {fileID: 21300000, guid: 5fdd9b40a1e76ce4fb72bc44a68ec27c, type: 3}
-  shieldIcon: {fileID: 21300000, guid: 47f5edac5184433449c7ef408ac3cd72, type: 3}
-  unitIcon: {fileID: 21300000, guid: 89a8c49b92aa2414f9a8183fc7f40170, type: 3}
-  townIcon: {fileID: 21300000, guid: 3aec28d904429dc489e7ebf8b4d64854, type: 3}
+  flagIcon: {fileID: 21300000, guid: 15c7be58345c84c4dad6e5e97765aed6, type: 3}
+  shieldIcon: {fileID: 21300000, guid: 15c7be58345c84c4dad6e5e97765aed6, type: 3}
+  unitIcon: {fileID: 21300000, guid: 3a65f8118aead934d910375ff79597ed, type: 3}
+  townIcon: {fileID: 5875476511575796955, guid: 0c7acc315a000cb4fab0329fc3cf3e32, type: 3}
   isTropicalNatives: 0
-  leaderSprite: {fileID: 21300000, guid: 2efaad94bd78c38468348cbcbcb7cf9d, type: 3}
+  leaderSprite: {fileID: 21300000, guid: 73b6c8b68e15bc84e9aabe921e15b6c4, type: 3}
+  leaderName: "Hern\xE1n Cort\xE9s"
+  capitalName: Havana
+  flagDescription: Cross of Burgundy (Saltire coat of arms of the Spanish Empire)
+  leaderTraits: "\u2022 Conquest of the Sun: +20% Unit Attack bonus against enemy capitals and fortification structures.\n\u2022 Burn the Boats: Units deep inside enemy territory (no supply line) gain +15% Morale and +10% Damage."
+  nationalTraitName: Treasure Fleet
+  nationalTraitDescription: Gold and Silver mines produce +30% yields; Treasure Galleons gain bonus gold when returning home.
+  uniqueUnitName: Tercio
+  uniqueUnitDescription: Heavy pike-and-shot infantry with +50% Defense against Cavalry and immunity to flank penalties in formation.

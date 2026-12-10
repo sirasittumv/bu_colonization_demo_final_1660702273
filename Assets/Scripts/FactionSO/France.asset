@@ -13,10 +13,19 @@ MonoBehaviour:
   m_Name: France
   m_EditorClassIdentifier: Assembly-CSharp::FactionData
   nation: 1
+  displayName: France
   isEuropean: 1
-  flagIcon: {fileID: 21300000, guid: ca50055e0f42e724c850b57b40341526, type: 3}
-  shieldIcon: {fileID: 21300000, guid: 72223a6d43aaad1429a74b09ff528ade, type: 3}
-  unitIcon: {fileID: 21300000, guid: 89a8c49b92aa2414f9a8183fc7f40170, type: 3}
-  townIcon: {fileID: 21300000, guid: 3aec28d904429dc489e7ebf8b4d64854, type: 3}
+  flagIcon: {fileID: 21300000, guid: 70232cc7986b069429c20c499443c1a4, type: 3}
+  shieldIcon: {fileID: 21300000, guid: 70232cc7986b069429c20c499443c1a4, type: 3}
+  unitIcon: {fileID: 21300000, guid: 3a65f8118aead934d910375ff79597ed, type: 3}
+  townIcon: {fileID: 5875476511575796955, guid: 0c7acc315a000cb4fab0329fc3cf3e32, type: 3}
   isTropicalNatives: 0
-  leaderSprite: {fileID: 21300000, guid: a1ed7f58420e6254b826cdb48e071d9d, type: 3}
+  leaderSprite: {fileID: 21300000, guid: 84507b46b7706554abc654b28854a528, type: 3}
+  leaderName: Samuel de Champlain
+  capitalName: Quebec
+  flagDescription: Royal Banner of France (Blue background with three gold Fleur-de-lis)
+  leaderTraits: "\u2022 Father of New France: Outposts expand territory sight by +3 tiles; +10% defense to nearby friendly units.\n\u2022 Diplomat of the Frontier: Alliance upkeep costs reduced by 50%; native trade grants +20% Diplomatic Favor & resources."
+  nationalTraitName: Voyageur Network
+  nationalTraitDescription: Resource gathering sites in forest and river tiles generate +25% Gold and Luxury resources.
+  uniqueUnitName: Coureur des Bois
+  uniqueUnitDescription: Light infantry ignoring terrain penalties in forests/rivers; +20% Attack bonus when firing from cover.

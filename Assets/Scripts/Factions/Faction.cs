@@ -73,6 +73,42 @@ public class Faction : MonoBehaviour
     public Sprite LeaderSprite { get { return leaderSprite; } }
 
     [SerializeField]
+    private string displayName;
+    public string DisplayName { get { return string.IsNullOrEmpty(displayName) ? nation.ToString() : displayName; } }
+
+    [SerializeField]
+    private string leaderName;
+    public string LeaderName { get { return leaderName; } }
+
+    [SerializeField]
+    private string capitalName;
+    public string CapitalName { get { return capitalName; } }
+
+    [SerializeField]
+    private string flagDescription;
+    public string FlagDescription { get { return flagDescription; } }
+
+    [SerializeField]
+    private string leaderTraits;
+    public string LeaderTraits { get { return leaderTraits; } }
+
+    [SerializeField]
+    private string nationalTraitName;
+    public string NationalTraitName { get { return nationalTraitName; } }
+
+    [SerializeField]
+    private string nationalTraitDescription;
+    public string NationalTraitDescription { get { return nationalTraitDescription; } }
+
+    [SerializeField]
+    private string uniqueUnitName;
+    public string UniqueUnitName { get { return uniqueUnitName; } }
+
+    [SerializeField]
+    private string uniqueUnitDescription;
+    public string UniqueUnitDescription { get { return uniqueUnitDescription; } }
+
+    [SerializeField]
     private bool metByPlayer = false;
     public bool MetByPlayer { get { return metByPlayer; } set { metByPlayer = value; } }
 
@@ -95,6 +131,7 @@ public class Faction : MonoBehaviour
     public void FactionInit(FactionData data)
     {
         nation = data.nation;
+        displayName = data.displayName;
         isEuropean = data.isEuropean;
         flagIcon = data.flagIcon;
         shieldIcon = data.shieldIcon;
@@ -102,5 +139,13 @@ public class Faction : MonoBehaviour
         townIcon = data.townIcon;
         isTropicalNatives = data.isTropicalNatives;
         leaderSprite = data.leaderSprite;
+        leaderName = data.leaderName;
+        capitalName = data.capitalName;
+        flagDescription = data.flagDescription;
+        leaderTraits = data.leaderTraits;
+        nationalTraitName = data.nationalTraitName;
+        nationalTraitDescription = data.nationalTraitDescription;
+        uniqueUnitName = data.uniqueUnitName;
+        uniqueUnitDescription = data.uniqueUnitDescription;
     }
 }
