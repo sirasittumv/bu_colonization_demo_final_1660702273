@@ -208,10 +208,14 @@ public class EuropeManager : MonoBehaviour
 
         if (n < 10)
         {
-            int max = GameManager.instance.LandUnitData.Length;
-            int id = Random.Range(0, max);
-            if (id == 3 || id == 4)//Indian
+            var units = GameManager.instance.LandUnitData;
+            if (units == null || units.Length == 0)
                 return;
+
+            int id = Random.Range(0, units.Length);
+            if (id == 3 || id == 4 || units[id] == null)//Indian or unassigned slot
+                return;
+
             UIManager.instance.CreateRandomImmigrantsUnitDragInEuropePort(id);
             DialogManager.instance.ImmigrantsNotification(id);
         }

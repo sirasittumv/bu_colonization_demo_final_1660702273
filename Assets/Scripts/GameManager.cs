@@ -994,6 +994,12 @@ public class GameManager : MonoBehaviour
     //Land Unit bought from Europe in Map01 as hidden land unit at x, y (0, 0)
     public LandUnit GenerateHiddenLandUnit(int id)
     {
+        if (landUnitData == null || landUnitData.Length == 0)
+            return null;
+
+        if (id < 0 || id >= landUnitData.Length || landUnitData[id] == null)
+            id = 0;
+
         Hex hex = allHexes[0, 0];
 
         GameObject obj = Instantiate(landUnitPrefab, hex.Pos, Quaternion.identity, playerFaction.UnitParent);
